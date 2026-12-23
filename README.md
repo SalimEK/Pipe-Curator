@@ -1,1 +1,27 @@
-# Pipe-Curator
+# Pipe Curator II
+
+A Gentleman’s Collection, Elegantly Kept.
+
+© 2019–2026 Salim El Khoury. All rights reserved. Personal, non-commercial use under the [license](LICENSE) · [PDF](Pipe-Curator-License.pdf). Third-party notices for [ExcelJS](excel-license.txt) and the [map](atlas-license.txt) remain in effect.
+
+## Using the app
+
+Host the repository root as static files over HTTPS. For GitHub Pages choose Settings → Pages → Deploy from a branch → main → / (root). For local testing run `python3 -m http.server 8000` in this folder and open http://localhost:8000/. Open online first and wait for offline readiness.
+
+## Test collection
+
+In Settings choose **Load test collection**. The app creates five pipes, five tobaccos, five accessories, five journal entries, their photos, a fictional profile, goals and related sample data. Choose **Return to my collection** before backing up personal records. The two collections use separate storage.
+
+## Back up your collection
+
+From your original app choose Settings → Backup and restore → Save backup → Save to Files. Keep the unencrypted Collection-….json private. Store a second copy on a trusted offline drive. Never commit personal files to this public repository.
+
+A new web address has separate storage. Open the new app in the installation you plan to use, then choose Settings → Backup and restore → Restore from file. Restoring replaces existing entries after confirmation. Back up the destination first. Verify record counts and photos before removing the old installation.
+
+## Back up the software
+
+On GitHub choose Code → Download ZIP. Extract the full folder to restore the app files. A ZIP contains the software and original demo fixtures only. To retain Git history use a Git clone.
+
+## Release history
+
+Migrated from Pipe Curator II, saved edition 14. The static files include the sample generator and embedded photos in desk.js. This edition adds license 1.2, its matching embedded PDF, source notices and a new offline cache version. Earlier releases retain their existing terms. The original Access files and private device records are excluded.

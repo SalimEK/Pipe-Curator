@@ -1,0 +1,7 @@
+.DS_Store
+.env*
+*.accdb
+*.mdb
+backups/
+Collection-*.json
+Test-Collection-*.json
