@@ -4,6 +4,8 @@ A Gentleman’s Collection, Elegantly Kept.
 
 © 2019–2026 Salim El Khoury. All rights reserved. Personal, non-commercial use under the [license](LICENSE) · [PDF](Pipe-Curator-License.pdf). Third-party notices for [ExcelJS](excel-license.txt) and the [map](atlas-license.txt) remain in effect.
 
+[Privacy](PRIVACY.md) · [Brand use](BRAND.md) · [Copyright](COPYRIGHT.md) · [Third-party notices](THIRD-PARTY.md)
+
 ## Using the app
 
 Host the repository root as static files over HTTPS. For GitHub Pages choose Settings → Pages → Deploy from a branch → main → / (root). For local testing run `python3 -m http.server 8000` in this folder and open http://localhost:8000/. Open online first and wait for offline readiness.
@@ -24,4 +26,6 @@ On GitHub choose Code → Download ZIP. Extract the full folder to restore the a
 
 ## Release history
 
-Migrated from Pipe Curator II, saved edition 14. The static files include the sample generator and embedded photos in desk.js. This edition adds license 1.2, its matching embedded PDF, source notices and a new offline cache version. Earlier releases retain their existing terms. The original Access files and private device records are excluded.
+Migrated from Pipe Curator II, saved edition 14. The static files include the sample generator and embedded photos in desk.js. The initial GitHub release added license 1.2, its matching embedded PDF, source notices and a new offline cache version. Earlier releases retain their existing terms. The original Access files and private device records are excluded.
+
+Version 2.0 of the terms adds separate notices and a downloadable local receipt in Settings. The document identifier is SHA-256 of the UTF-8 files concatenated in order LICENSE, PRIVACY.md, COPYRIGHT.md, BRAND.md, THIRD-PARTY.md with LF endings. It identifies the document set, without authenticating the reader.
