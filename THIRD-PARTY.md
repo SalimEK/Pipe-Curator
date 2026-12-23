@@ -1,4 +1,4 @@
-Pipe Curator II | Third-party notices | 2.0
+Pipe Curator | Third-party notices | 2.0
 © 2019–2026 Salim El Khoury. All rights reserved.
 
 Scope

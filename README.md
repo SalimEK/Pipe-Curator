@@ -1,4 +1,4 @@
-# Pipe Curator II
+# Pipe Curator
 
 A Gentleman’s Collection, Elegantly Kept.
 
@@ -26,6 +26,6 @@ On GitHub choose Code → Download ZIP. Extract the full folder to restore the a
 
 ## Release history
 
-Migrated from Pipe Curator II, saved edition 14. The static files include the sample generator and embedded photos in desk.js. The initial GitHub release added license 1.2, its matching embedded PDF, source notices and a new offline cache version. Earlier releases retain their existing terms. The original Access files and private device records are excluded.
+The static files include the sample generator and embedded photos in desk.js. The initial GitHub release added license 1.2, its matching embedded PDF, source notices and a new offline cache version. Earlier releases retain their existing terms. The original Access files and private device records are excluded.
 
 Version 2.0 of the terms adds separate notices and a downloadable local receipt in Settings. The document identifier is SHA-256 of the UTF-8 files concatenated in order LICENSE, PRIVACY.md, COPYRIGHT.md, BRAND.md, THIRD-PARTY.md with LF endings. It identifies the document set, without authenticating the reader.

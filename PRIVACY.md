@@ -1,8 +1,8 @@
-Pipe Curator II | Privacy policy | 2.0
+Pipe Curator | Privacy policy | 2.0
 © 2019–2026 Salim El Khoury. All rights reserved.
 
 Your device
-Pipe Curator II stores your records, photos and attachments in this browser or installed app. Preferences, goals, reminder settings and choices are also stored locally. The test collection uses separate record storage. The offline cache stores app files. The app has no collector account, advertising tracker or collection server.
+Pipe Curator stores your records, photos and attachments in this browser or installed app. Preferences, goals, reminder settings and choices are also stored locally. The test collection uses separate record storage. The offline cache stores app files. The app has no collector account, advertising tracker or collection server.
 
 Acceptance
 The app stores the accepted version, document fingerprint, action, device-reported time and a random receipt number locally. A prior receipt may remain in local history. The receipt is shared across collections in that installation. It is not sent to Salim El Khoury. It does not verify identity or prove the clock was correct.

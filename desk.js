@@ -252,7 +252,7 @@ function backupOptions(){
  const a=[0,7,14,30,90],sel=choose('Remind me on Home',['Off','Weekly','Every two weeks','Every 30 days','Every 90 days'],()=>{localStorage[collectionKey('pcDays')]=a[sel.selectedIndex]},p)
  sel.selectedIndex=a.indexOf(Number(localStorage[collectionKey('pcDays')]||30))
  info(localStorage[collectionKey('pcExport')]?'Last export requested · '+new Date(+localStorage[collectionKey('pcExport')]).toLocaleDateString():'No backup exported here yet.',p)
- info('Version 1 JSON backups are supported. Restore replaces only this edition’s collection. Documents are included in Version 2 JSON backups. Keep the file private.')
+ info('Earlier JSON backups are supported. Restore replaces only this edition’s collection. Documents are included in current JSON backups. Keep the file private.')
  btn('Excel & CSV',sheets)
 }
 const extraCols=['Pipe ID','Tobacco ID','Session score',...Object.keys(wheels)]
@@ -269,7 +269,7 @@ async function workbook(){
  ws.addRows(tableData(i));ws.columns.forEach(c=>c.width=23)
  ws.getRow(1).eachCell(c=>{c.font={bold:true,color:{argb:'FFFFE1A1'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF590B20'}}})
  })
- return new File([await book.xlsx.writeBuffer()],'Pipe-Curator-II.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+ return new File([await book.xlsx.writeBuffer()],'Pipe-Curator.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
 }
 function sheets(){
  view('Excel & CSV')
@@ -450,7 +450,7 @@ function lockSettings(){
  btn('Disable device lock',async()=>{try{await verifyDevice(JSON.parse(localStorage.pcLock));localStorage.removeItem('pcLock');settings()}catch{alert('Unable to verify. Lock remains enabled.')}},p)
  }else btn('Set up device lock',async()=>{
  try{
- const c=await navigator.credentials.create({publicKey:{rp:{name:'Pipe Curator II'},user:{id:challenge(),name:'Private collection',displayName:'Pipe Curator II'},pubKeyCredParams:[{alg:-7,type:'public-key'}],challenge:challenge(),authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}})
+ const c=await navigator.credentials.create({publicKey:{rp:{name:'Pipe Curator'},user:{id:challenge(),name:'Private collection',displayName:'Pipe Curator'},pubKeyCredParams:[{alg:-7,type:'public-key'}],challenge:challenge(),authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}})
  let lock={id:bytes64(c.rawId),key:bytes64(c.response.getPublicKey())}
  btn('Verify once to enable',async()=>{try{await verifyDevice(lock);localStorage.pcLock=JSON.stringify(lock);settings()}catch{alert('Verification cancelled or unavailable. Lock not enabled.')}},p,'primary wide')
  }catch{alert('Setup cancelled or unsupported. Lock not enabled.')}
@@ -459,7 +459,7 @@ function lockSettings(){
 function protectedStart(){
  if(!localStorage.pcLock)return startCollection()
  m.innerHTML='<h2>Private collection</h2>'
- btn('Unlock Pipe Curator II',async()=>{try{await verifyDevice(JSON.parse(localStorage.pcLock));startCollection()}catch{alert('Verification failed. Try again.')}},m,'primary wide')
+ btn('Unlock Pipe Curator',async()=>{try{await verifyDevice(JSON.parse(localStorage.pcLock));startCollection()}catch{alert('Verification failed. Try again.')}},m,'primary wide')
 }
 let hiddenAt=0
 document.addEventListener('visibilitychange',()=>{

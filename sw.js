@@ -1,5 +1,5 @@
 // © 2019–2026 Salim El Khoury. All rights reserved. See LICENSE. Third-party rights reserved.
-const key='curator-II-16'
+const key='pipe-curator-17'
 const url=path=>new URL(path,self.location.href).href
 const home=url('./'), script=url('./app.js'), manifest=url('./curator.webmanifest')
 const desk=url('./desk.js'),atlas=url('./atlas.js'),excel=url('./exceljs.min.js')

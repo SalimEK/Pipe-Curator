@@ -1,4 +1,4 @@
-Pipe Curator II | Copyright and intellectual property | 2.0
+Pipe Curator | Copyright and intellectual property | 2.0
 © 2019–2026 Salim El Khoury. All rights reserved.
 
 Scope

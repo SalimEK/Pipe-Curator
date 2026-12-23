@@ -1,4 +1,4 @@
-Pipe Curator II | Brand use policy | 2.0
+Pipe Curator | Brand use policy | 2.0
 © 2019–2026 Salim El Khoury. All rights reserved.
 
 Permitted references
