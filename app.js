@@ -105,7 +105,8 @@ m.innerHTML='<h2>My collection</h2><div id=collectionTiles></div>'
 let tins=sum(list(1),r=>r.batches?.length?sum(r.batches,b=>b[7]?0:b[1]):Number(r.values['Sealed tins']||0)+Number(r.values['Number of open items']||0))
 hub()
 sections.forEach((s,k)=>add(card(k,s,['Makers, shapes & finishes',tins+' tins in the cellar',count(2)+' items · Tools & storage','Sessions & tasting notes',list(4)[0]?name(list(4)[0]):'Details & club memberships'][k]),()=>k===4?editor(4,list(4)[0]):show(k),$('collectionTiles')))
-m.insertAdjacentHTML('afterbegin','<div id=status role=status>'+offline+'</div>')
+m.insertAdjacentHTML('afterbegin','<div id=status role=status>'+offline+'</div><div id="pcUpdates" aria-live="polite"></div>')
+renderUpdate()
 if(rows.length){m.insertAdjacentHTML('beforeend','<h2>Recently updated</h2>');rows.slice(0,3).forEach(r=>record(r,m))}
 }else if(i===6)settings()
 else{
@@ -279,9 +280,105 @@ async function cacheApp(){
  if(current===attempt)offlineStatus(ok?'Offline files ready':fail)
  }catch{if(current===attempt)offlineStatus(fail)}
 }
-navigator.serviceWorker?.addEventListener('controllerchange',cacheApp)
-window.addEventListener('online',cacheApp)
-cacheApp()
+const installedBuild=18
+let readyBuild=0,updateNote='',checking=false
+function renderUpdate(){
+ const slot=$('pcUpdates')
+ if(!slot)return
+ const manual=$('pcCheck')
+ if(manual)manual.disabled=checking
+ const note=$('pcUpdateNote')
+ if(note)note.textContent=readyBuild?'Build '+readyBuild+' is ready. Save any changes before updating.':updateNote
+ if(readyBuild&&!slot.firstChild){
+  const button=document.createElement('button')
+  button.className='wide primary'
+  button.textContent='Update available · Tap to update'
+  button.onclick=async()=>{
+   if(document.querySelector('dialog[open]')||$('pcUpdates')!==slot)return
+   if($('pcCheck')&&settingsDirty){
+    alert('Apply your settings or discard your changes before updating.')
+    return
+   }
+   button.disabled=true
+   button.textContent='Applying update…'
+   const worker=navigator.serviceWorker.controller
+   const channel=new MessageChannel()
+   const retry=()=>{channel.port1.close();button.disabled=false;button.textContent='Update incomplete · Try again'}
+   const timeout=setTimeout(retry,10000)
+   channel.port1.onmessage=e=>{
+    clearTimeout(timeout)
+    if(!e.data)return retry()
+    channel.port1.close()
+    if($('pcUpdates')===slot&&!document.querySelector('dialog[open]')&&(!$('pcCheck')||!settingsDirty))location.reload()
+    else{button.disabled=false;button.textContent='Update ready · Tap to reload'}
+   }
+   try{worker.postMessage({type:'pc-apply',build:readyBuild},[channel.port2])}
+   catch{clearTimeout(timeout);retry()}
+  }
+  slot.append(button)
+ }
+}
+function workerBuild(worker){
+ return new Promise(resolve=>{
+  if(!worker)return resolve(0)
+  const channel=new MessageChannel()
+  const finish=n=>{clearTimeout(timer);channel.port1.close();resolve(n)}
+  const timer=setTimeout(()=>finish(0),1500)
+  channel.port1.onmessage=e=>finish(Number(e.data)||0)
+  worker.postMessage('pc-build',[channel.port2])
+ })
+}
+async function detectReady(){
+ const worker=navigator.serviceWorker?.controller
+ const n=await workerBuild(worker)
+ if(worker===navigator.serviceWorker?.controller&&n>installedBuild){
+  readyBuild=n
+  renderUpdate()
+ }
+ return n
+}
+async function checkUpdates(){
+ if(checking||readyBuild)return
+ checking=true
+ updateNote='Checking for updates…'
+ renderUpdate()
+ const abort=new AbortController()
+ let timer
+ try{
+  if(!navigator.serviceWorker)throw Error()
+  const check=async()=>{
+   if(await detectReady()>installedBuild)return
+   if(!navigator.onLine)throw Error()
+   const res=await fetch('./sw.js',{cache:'no-store',signal:abort.signal})
+   if(!res.ok)throw Error()
+   const remote=Number((await res.text()).match(/^const releaseBuild=(\d+)$/m)?.[1])
+   if(!remote||remote<installedBuild)throw Error()
+   const reg=await navigator.serviceWorker.getRegistration('./')
+   if(!reg||abort.signal.aborted)throw Error()
+   if(remote===installedBuild&&await detectReady()===installedBuild)return
+   if(!reg.installing)await reg.update()
+   while(!abort.signal.aborted){
+    if(await detectReady()>=remote)return
+    await new Promise(r=>setTimeout(r,350))
+   }
+   throw Error()
+  }
+  await Promise.race([check(),new Promise((_,fail)=>{timer=setTimeout(()=>{abort.abort();fail(Error())},20000)})])
+  updateNote='You’re up to date.'
+ }catch{
+  updateNote=navigator.onLine?'Couldn’t verify the latest build. Try again shortly.':'You’re offline. Reconnect to check for updates.'
+ }finally{
+  clearTimeout(timer)
+  checking=false
+  renderUpdate()
+ }
+}
+navigator.serviceWorker?.addEventListener('controllerchange',()=>{detectReady();cacheApp()})
+window.addEventListener('online',()=>{cacheApp();checkUpdates()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdates()})
+window.addEventListener('pageshow',e=>{if(e.persisted)checkUpdates()})
+cacheApp().then(checkUpdates)
+
 
 const themes=[
  ['Burgundy & Gold (Default)','#390613','#821735','#fbf6ed','#741029','#590b20','#c99b51','#ffe1a1','#fff5dc','#820e29','#500518','#31030e','#725342','#ba8391','#e6d6bd','#fffaf3','#edce90','#ffda8d'],
@@ -421,7 +518,14 @@ document.querySelector('meta[name="theme-color"]').content=colors[3]
 s.setProperty('--face',fonts[prefs.font]&&prefs.font?fonts[prefs.font]+',sans-serif':'-apple-system,Arial,sans-serif')
 s.setProperty('--size',['16px','18px','20px'][prefs.size]||'16px')
 }
+let settingsDirty=false
+function markSettingsDirty(e){
+ if($('pcCheck')&&m.contains(e.target))settingsDirty=true
+}
+m.addEventListener('input',markSettingsDirty)
+m.addEventListener('change',markSettingsDirty)
 function settings(){
+settingsDirty=false
 workspace('Settings')
 Array.from($('nav').children).forEach(b=>b.classList.toggle('on',b===$('nav').lastElementChild))
 m.insertAdjacentHTML('beforeend','<section class=paper><small>Appearance</small>'+pick('theme','Theme',themes.map(t=>t[0]),prefs.styleId)+'<div id=swatches aria-label="Theme preview"></div>'+pick('font','Font',fonts,prefs.font)+pick('scale','Text size',['Standard','Large','Extra large'],prefs.size)+'</section><section class=paper><small>Collection</small><label>Currency<input id=currency maxlength=12 value="'+esc(money())+'"></label><p>Changes the label only. Prices are not converted.</p>'+pick('ranking','Pipe ranking',['Show','Hide'],prefs.ranking===false?1:0)+'<details><summary>Ranking levels</summary>'+[1,10,25,50,100,150,200].map(n=>'<p>'+n+'+ · '+rankName(n)+'</p>').join('')+'</details></section><button id=apply class="wide primary">Apply settings</button><p id=feedback role=status></p>')
@@ -431,12 +535,15 @@ function previewTheme(){
 previewTheme();$('theme').onchange=previewTheme
 $('apply').onclick=()=>{try{rememberChoice(4,'Currency',$('currency').value.trim())}catch{error();return}
 Object.assign(prefs,{styleId:+$('theme').value,font:+$('font').value,size:+$('scale').value,ranking:$('ranking').value==='0',currency:$('currency').value.trim()||'USD'})
-if(commitPrefs())$('feedback').textContent='Saved on this device.'}
+if(commitPrefs()){settingsDirty=false;$('feedback').textContent='Saved on this device.'}}
 add('<button class="wide primary" id="manageChoices">Edit Custom Lists</button>',()=>customLists())
 add('<button class="wide primary">Backup and restore</button>',backup)
 sampleControls();if(!testing)lockSettings()
 add('<button id="replayTour" class="wide primary">Replay app tour</button>',collectionTour)
-add('<button class="wide primary">License, privacy and receipt</button>',()=>licenseScreen(true))}
+add('<button class="wide primary">License, privacy and receipt</button>',()=>licenseScreen(true))
+m.insertAdjacentHTML('beforeend','<section class="paper"><small>Pipe Curator · Build '+installedBuild+'</small><button class="wide primary" id="pcCheck">Check for updates</button><div id="pcUpdateNote" role="status"></div><div id="pcUpdates"></div></section>')
+$('pcCheck').onclick=checkUpdates
+renderUpdate()}
 applyPrefs()
 
 function makeDocument(pages){

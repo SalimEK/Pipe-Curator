@@ -29,3 +29,9 @@ On GitHub choose Code → Download ZIP. Extract the full folder to restore the a
 The static files include the sample generator and embedded photos in desk.js. The initial GitHub release added license 1.2, its matching embedded PDF, source notices and a new offline cache version. Earlier releases retain their existing terms. The original Access files and private device records are excluded.
 
 Version 2.0 of the terms adds separate notices and a downloadable local receipt in Settings. The document identifier is SHA-256 of the UTF-8 files concatenated in order LICENSE, PRIVACY.md, COPYRIGHT.md, BRAND.md, THIRD-PARTY.md with LF endings. It identifies the document set, without authenticating the reader.
+
+## App updates
+
+Build 18 introduces update controls. Settings shows the installed build and a manual check. Opening the app online, returning from the background or reconnecting also checks for updates. Once downloaded, a newer app stays pending across launches until you tap Update on Home or in Settings. Finish editing before updating. The app retains the existing collection databases and offline caches.
+
+For each release increment installedBuild in app.js and releaseBuild in sw.js together, using a fresh integer. Publish both in one commit along with the changed assets. Keep the cache selection format compatible. Test the previous release, an offline restart and an interrupted download before publishing.
