@@ -1,5 +1,5 @@
 // © 2019–2026 Salim El Khoury. All rights reserved. See LICENSE. Third-party rights reserved.
-const releaseBuild=19
+const releaseBuild=20
 const key='pipe-curator-'+releaseBuild
 const url=path=>new URL(path,self.location.href).href
 const home=url('./'), script=url('./app.js'), manifest=url('./curator.webmanifest')
