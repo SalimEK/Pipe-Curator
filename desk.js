@@ -15,7 +15,7 @@ function hub(){
  host.className='hub'
  jump('Reports','Filter · Print · PDF',()=>reports(0),host)
  jump('Dashboards','Charts · Wheels',()=>dashboard(0),host)
- jump('My Cellar',lots().filter(x=>!x.b[7]).length+' active lots',cellarView,host)
+ jump('My Cellar',lots().filter(x=>!x.b[7]).length+' active lots',()=>cellarView(()=>show(5)),host)
  jump('Collector’s desk','Books · Map · Tools',studio,host)
 
  const days=Number(localStorage[collectionKey('pcDays')]||30)
@@ -24,7 +24,7 @@ function hub(){
 function studio(){
  view('Collector’s desk',()=>show())
  for(const [title,items] of [
- ['Collection',[['Pipe rotation','Rest targets · Rack history',rotation],['Personal goals','Annual progress',goals],['My Cellar','Age, storage & archive',cellarView],['Compare pipes','Side by side',comparePipes],['Maker directory','Explore the people and houses',()=>directory(false)],['Collection map','Countries of manufacture',()=>directory(true)],['Possible duplicates','Review similar entries',duplicates]]],
+ ['Collection',[['Pipe rotation','Rest targets · Rack history',rotation],['Personal goals','Annual progress',goals],['My Cellar','Age, storage & archive',()=>cellarView(studio)],['Compare pipes','Side by side',comparePipes],['Maker directory','Explore the people and houses',()=>directory(false)],['Collection map','Countries of manufacture',()=>directory(true)],['Possible duplicates','Review similar entries',duplicates]]],
  ['Journal',[['Tasting archive','Compare years · Search notes',archiveView],['Journal charts','Sessions, places & ratings',()=>dashboard(3)],['My Palate','Wheels, ratings & trends',palate],['Session links','Match earlier entries to exact records',()=>cardsView('Link sessions',list(3).filter(r=>!r.detail?.pipeId||!r.detail?.blendId))]]],
  ['Library',[['The Collector’s Annual','Your year in photographs and figures',()=>books(true)],['Collection book','Personalized PDF catalogue',()=>books(false)],['Excel & CSV','Export or preview an import',sheets],['Backup and restore','Full local copies · reminders',backup]]]
  ]){put('<h3>'+title+'</h3>');items.forEach(a=>jump(...a))}
@@ -102,8 +102,8 @@ function lotEditor(box,a,dirty){
  })
  btn('＋ Add cellar lot',()=>{a.push(['','1','','','','','','','','','','',uid()]);dirty();redraw(a.length-1)},box,'wide primary')
 }
-function cellarView(){
- view('My Cellar',()=>show())
+function cellarView(back=()=>show(page)){
+ view('My Cellar',back)
  const all=lots(),active=all.filter(x=>!x.b[7])
  metrics([['Packages',sum(active,x=>x.b[1])],['Grams left',fmt(sum(active,x=>left(x.b)))]])
  function editLots(r){

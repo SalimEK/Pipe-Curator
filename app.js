@@ -98,7 +98,7 @@ function card(i,title,sub,photo=''){return '<button class=row>'+(photo?'<img alt
 function add(html,fn,parent=m){parent.insertAdjacentHTML('beforeend',html);parent.lastElementChild.onclick=fn}
 function show(i=5){
 page=i;window.scrollTo(0,0);$('stats').innerHTML=[0,1,3].map(k=>'<div><strong>'+count(k)+'</strong>'+sections[k]+'</div>').join('')
-$('nav').innerHTML='';[5,0,1,3,6].forEach(k=>add('<button class="'+(i===k?'on':'')+'">'+icon(k)+(sections[k]||(['Home','Settings'][k-5]))+'</button>',()=>k===6?settings():show(k),$('nav')))
+$('nav').innerHTML='';[5,0,1,2,3,6].forEach(k=>add('<button class="'+(i===k?'on':'')+'">'+icon(k)+(sections[k]||(['Home','Settings'][k-5]))+'</button>',()=>k===6?settings():show(k),$('nav')))
 m.innerHTML=''
 if(i===5){
 m.innerHTML='<h2>My collection</h2><div id=collectionTiles></div>'
@@ -111,7 +111,7 @@ if(rows.length){m.insertAdjacentHTML('beforeend','<h2>Recently updated</h2>');ro
 }else if(i===6)settings()
 else{
 m.innerHTML='<div class=bar><h2>'+sections[i]+' ('+count(i)+')</h2>'+circle('add','New','new')+'</div>'+finder(i,'q')+'<select id=sort aria-label="Sort"><option>Recently updated</option><option>Name</option><option>Highest rated</option>'+(i===3?'<option>Session date</option>':'')+'</select><div id=results></div>'
-toolsBar(i);if(i===1){m.querySelector('#results').insertAdjacentHTML('beforebegin','<button class="wide primary" id=cellarNav>My Cellar</button>');$('cellarNav').onclick=cellarView};$('new').onclick=()=>editor(i)
+toolsBar(i);$('new').onclick=()=>editor(i)
 function filter(){let a=searchRecords(i,$('q').value)
 let sort=$('sort').selectedIndex
 if(sort)a.sort((a,b)=>sort===1?name(a).localeCompare(name(b)):sort===2?rank(b)-rank(a):String(b.values.Date).localeCompare(a.values.Date))
@@ -280,7 +280,7 @@ async function cacheApp(){
  if(current===attempt)offlineStatus(ok?'Offline files ready':fail)
  }catch{if(current===attempt)offlineStatus(fail)}
 }
-const installedBuild=18
+const installedBuild=19
 let readyBuild=0,updateNote='',checking=false
 function renderUpdate(){
  const slot=$('pcUpdates')
@@ -405,6 +405,13 @@ function toolsBar(i){
 let wrap=document.createElement('div');wrap.className='actions'
 add('<button>Reports</button>',()=>reports(i===5?0:i),wrap)
 add('<button>Dashboards</button>',()=>dashboard(i<4?i:0),wrap)
+if(i===1){
+ wrap.classList.add('tobacco-actions')
+ add('<button id="cellarNav">My Cellar</button>',()=>{
+  const query=$('q')?.value||'',sort=$('sort')?.selectedIndex||0,scroll=window.scrollY
+  cellarView(()=>{show(1);$('q').value=query;$('sort').selectedIndex=sort;$('q').dispatchEvent(new Event('input'));window.scrollTo(0,scroll)})
+ },wrap)
+}
 m.prepend(wrap)
 if(i===0&&prefs.ranking!==false)wrap.insertAdjacentHTML('afterend','<p>Pipe rank · '+rankName(count(0))+'</p>')
 }
