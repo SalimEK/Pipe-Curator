@@ -20,23 +20,16 @@ const collectionKey=k=>testing?'test-'+k:k
 const pcPrivacyKey=collectionKey('pcPrivacy')
 const pcLaunch=()=>localStorage.getItem(pcPrivacyKey)==='private'?'private':'standard'
 let pcHidden=pcLaunch()==='private'
-function pcEye(showEye){
- const h=document.querySelector('header');let e=$('pcEye')
- if(!e){e=document.createElement('button');e.id='pcEye';e.type='button';e.className='pc-eye';h.append(e)}
- e.hidden=!showEye;e.setAttribute('aria-label',pcHidden?'Reveal personal details':'Hide personal details');e.title=e.getAttribute('aria-label')
- e.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>'+(pcHidden?'<path d="M3 3l18 18"/>':'')+'</svg>'
- e.onclick=()=>{pcHidden=!pcHidden;show(5)}
-}
 function pcPrivacySettings(){
  const mode=pcLaunch(),part=grp('Privacy')
- info('Choose how Pipe Curator opens. Private hides counts, photos and personal collection sections until you use the eye on Home. It is visual privacy, not an access lock.',part)
+ info('Choose how Pipe Curator opens. Private hides counts, photos and personal collection sections until you choose Standard in Settings. It is visual privacy, not an access lock.',part)
  for(const value of ['standard','private']){
   const label=value==='standard'?'Standard':'Private'
   btn(label,()=>{if(settingsDirty&&!confirm('Discard unsaved appearance or collection settings?'))return;try{localStorage.setItem(pcPrivacyKey,value);pcHidden=value==='private';show(5);settings()}catch{error()}},part,(mode===value?'wide primary':'wide'))
  }
 }
 function pcPrivateHome(){
- m.innerHTML='<div id=status role=status>'+offline+'</div><div id="pcUpdates" aria-live="polite"></div><p class="private-note">Private view · use the eye on Home to reveal your collection.</p><h2>My collection</h2><div id=privateHub class="hub"></div><div id=collectionTiles></div>'
+ m.innerHTML='<div id=status role=status>'+offline+'</div><div id="pcUpdates" aria-live="polite"></div><p class="private-note">Private view · change to Standard in Settings.</p><h2>My collection</h2><div id=privateHub class="hub"></div><div id=collectionTiles></div>'
  for(const [title,sub] of [['Reports','Filter · Print · PDF'],['Dashboards','Charts · Wheels'],['My Cellar','Storage & aging'],['Collector’s desk','Books · Map · Tools']]){
   add('<button class="row jump" disabled><span><b>'+title+'</b><em>'+sub+'</em></span>›</button>',()=>{},$('privateHub'))
  }
@@ -126,7 +119,7 @@ function save(next,done){let tx=db.transaction('records','readwrite'),s=tx.objec
 function card(i,title,sub,photo=''){return '<button class=row>'+(photo?'<img alt="" src="'+esc(photo)+'">':icon(i))+'<span><b>'+esc(title)+'</b><em>'+esc(sub)+'</em></span>›</button>'}
 function add(html,fn,parent=m){parent.insertAdjacentHTML('beforeend',html);parent.lastElementChild.onclick=fn}
 function show(i=5){
-if(pcHidden&&i!==5&&i!==6)i=5;page=i;window.scrollTo(0,0);pcEye(i===5);$('stats').innerHTML=[0,1,3].map(k=>'<div><strong>'+(pcHidden?'—':count(k))+'</strong>'+sections[k]+'</div>').join('')
+if(pcHidden&&i!==5&&i!==6)i=5;page=i;window.scrollTo(0,0);$('stats').innerHTML=[0,1,3].map(k=>'<div><strong>'+(pcHidden?'—':count(k))+'</strong>'+sections[k]+'</div>').join('')
 $('nav').innerHTML='';[5,0,1,2,3,6].forEach(k=>add('<button '+(pcHidden&&k!==5&&k!==6?'disabled ':'')+'class="'+(i===k?'on':'')+'">'+icon(k)+(sections[k]||(['Home','Settings'][k-5]))+'</button>',()=>k===6?settings():show(k),$('nav')))
 m.innerHTML=''
 if(i===5){
@@ -310,7 +303,7 @@ async function cacheApp(){
  if(current===attempt)offlineStatus(ok?'Offline files ready':fail)
  }catch{if(current===attempt)offlineStatus(fail)}
 }
-const installedBuild=21
+const installedBuild=22
 let readyBuild=0,updateNote='',checking=false
 function renderUpdate(){
  const slot=$('pcUpdates')
@@ -446,7 +439,7 @@ m.prepend(wrap)
 if(i===0&&prefs.ranking!==false)wrap.insertAdjacentHTML('afterend','<p>Pipe rank · '+rankName(count(0))+'</p>')
 }
 function workspace(title,back=()=>show(page)){
-pcEye(false);window.scrollTo(0,0);m.innerHTML='<div class="bar controls"><h2>'+title+'</h2><button id=back>‹ Back</button></div>'
+window.scrollTo(0,0);m.innerHTML='<div class="bar controls"><h2>'+title+'</h2><button id=back>‹ Back</button></div>'
 $('back').onclick=back}
 function pick(id,label,arr,selected=0){
 return '<label>'+label+'<select id="'+id+'">'+arr.map((x,j)=>'<option value="'+j+'" '+(j===selected?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'}
@@ -566,7 +559,7 @@ settingsDirty=false
 workspace('Settings')
 Array.from($('nav').children).forEach(b=>b.classList.toggle('on',b===$('nav').lastElementChild))
 pcPrivacySettings()
-if(pcHidden){info('Reveal personal details on Home to access collection settings, backups and other personal controls.');add('<button class="wide primary">License, privacy and acceptance history</button>',()=>licenseScreen(true));pcUpdateSettings();return}
+if(pcHidden){info('Choose Standard above to access collection settings and backups.');add('<button class="wide primary">License, privacy and acceptance history</button>',()=>licenseScreen(true));pcUpdateSettings();return}
 m.insertAdjacentHTML('beforeend','<section class=paper><small>Appearance</small>'+pick('theme','Theme',themes.map(t=>t[0]),prefs.styleId)+'<div id=swatches aria-label="Theme preview"></div>'+pick('font','Font',fonts,prefs.font)+pick('scale','Text size',['Standard','Large','Extra large'],prefs.size)+'</section><section class=paper><small>Collection</small><label>Currency<input id=currency maxlength=12 value="'+esc(money())+'"></label><p>Changes the label only. Prices are not converted.</p>'+pick('ranking','Pipe ranking',['Show','Hide'],prefs.ranking===false?1:0)+'<details><summary>Ranking levels</summary>'+[1,10,25,50,100,150,200].map(n=>'<p>'+n+'+ · '+rankName(n)+'</p>').join('')+'</details></section><button id=apply class="wide primary">Apply settings</button><p id=feedback role=status></p>')
 function previewTheme(){
  const t=themes[+$('theme').value]
@@ -580,6 +573,8 @@ add('<button class="wide primary">Backup and restore</button>',backup)
 sampleControls();if(!testing)lockSettings()
 add('<button id="replayTour" class="wide primary">Replay app tour</button>',collectionTour)
 add('<button class="wide primary">License, privacy and acceptance history</button>',()=>licenseScreen(true))
+pcUpdateSettings()}
+function pcUpdateSettings(){
 m.insertAdjacentHTML('beforeend','<section class="paper"><small>Pipe Curator · Build '+installedBuild+'</small><button class="wide primary" id="pcCheck">Check for updates</button><div id="pcUpdateNote" role="status"></div><div id="pcUpdates"></div></section>')
 $('pcCheck').onclick=checkUpdates
 renderUpdate()}
@@ -749,7 +744,7 @@ function acceptanceHistory(){
  return records.filter(r=>{const key=[r.id,r.version,r.documents,r.time].join('|');if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time))
 }
 function licenseScreen(review=false){
- pcEye(false);const receipt=acceptance()
+ const receipt=acceptance()
  window.scrollTo(0,0)
  if(!review){$('nav').style.display='none';$('stats').style.display='none'}
  m.innerHTML='<h2>License agreement</h2><p>Version '+licenseVersion+' · © 2019–2026 Salim El Khoury</p>'+

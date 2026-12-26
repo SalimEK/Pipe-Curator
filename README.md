@@ -39,3 +39,5 @@ For each release increment installedBuild in app.js and releaseBuild in sw.js to
 Shared legal UI standard: branded header and separate readable notice cards; full downloadable legal PDF; explicit first-use acceptance and renewed consent for changed terms; local-only, read-only version/date history without a receipt download; safe recovery appropriate to the app. Disclosures and protections remain specific to each application.
 
 Build 21 adds Standard/Private launch modes and a Home eye toggle. Private hides collection counts, profile details, photos, recent records, reports and personal sections until revealed, while legal notices and update checks remain accessible. Existing device lock, records and accepted license stay unchanged. Backups include the launch mode when available; old backups preserve the existing preference. This is visual privacy, not a password or an independent access lock.
+
+Build 22 removes the Home eye control. Standard and Private remain in Settings; changing the launch view to Standard reveals the collection. Existing local records and optional device lock remain intact.
