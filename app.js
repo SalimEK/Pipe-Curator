@@ -17,6 +17,35 @@ return r}
 function display(r){let v=r.values;return [name(r),...(r.type===0?[v.Series,v['Sub-series/Shape number']]:r.type===1?[v.Brand]:r.type===2?[v['Accessory type']]:[])].filter(Boolean).join(' · ')}
 const testing=sessionStorage.getItem('pc-sample-mode')==='yes'
 const collectionKey=k=>testing?'test-'+k:k
+const pcPrivacyKey=collectionKey('pcPrivacy')
+const pcLaunch=()=>localStorage.getItem(pcPrivacyKey)==='private'?'private':'standard'
+let pcHidden=pcLaunch()==='private'
+function pcEye(showEye){
+ const h=document.querySelector('header');let e=$('pcEye')
+ if(!e){e=document.createElement('button');e.id='pcEye';e.type='button';e.className='pc-eye';h.append(e)}
+ e.hidden=!showEye;e.setAttribute('aria-label',pcHidden?'Reveal personal details':'Hide personal details');e.title=e.getAttribute('aria-label')
+ e.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>'+(pcHidden?'<path d="M3 3l18 18"/>':'')+'</svg>'
+ e.onclick=()=>{pcHidden=!pcHidden;show(5)}
+}
+function pcPrivacySettings(){
+ const mode=pcLaunch(),part=grp('Privacy')
+ info('Choose how Pipe Curator opens. Private hides counts, photos and personal collection sections until you use the eye on Home. It is visual privacy, not an access lock.',part)
+ for(const value of ['standard','private']){
+  const label=value==='standard'?'Standard':'Private'
+  btn(label,()=>{if(settingsDirty&&!confirm('Discard unsaved appearance or collection settings?'))return;try{localStorage.setItem(pcPrivacyKey,value);pcHidden=value==='private';show(5);settings()}catch{error()}},part,(mode===value?'wide primary':'wide'))
+ }
+}
+function pcPrivateHome(){
+ m.innerHTML='<div id=status role=status>'+offline+'</div><div id="pcUpdates" aria-live="polite"></div><p class="private-note">Private view · use the eye on Home to reveal your collection.</p><h2>My collection</h2><div id=privateHub class="hub"></div><div id=collectionTiles></div>'
+ for(const [title,sub] of [['Reports','Filter · Print · PDF'],['Dashboards','Charts · Wheels'],['My Cellar','Storage & aging'],['Collector’s desk','Books · Map · Tools']]){
+  add('<button class="row jump" disabled><span><b>'+title+'</b><em>'+sub+'</em></span>›</button>',()=>{},$('privateHub'))
+ }
+ const subtitles=['Makers, shapes & finishes','Tobacco collection','Tools & storage','Sessions & tasting notes','Collector profile']
+ sections.forEach((title,k)=>{add(card(k,title,subtitles[k]),()=>{},$('collectionTiles'));$('collectionTiles').lastElementChild.disabled=true})
+ renderUpdate()
+}
+function pcPrivateNotice(){show(5);return false}
+
 function switchCollection(test){
  if(test)sessionStorage.setItem('pc-sample-mode','yes')
  else sessionStorage.removeItem('pc-sample-mode')
@@ -81,7 +110,7 @@ openDB.onupgradeneeded=()=>{
  if(testing){seedSampleLists();for(const row of sampleRecords())store.add(row)}
 }
 openDB.onerror=()=>$('err').textContent='Local storage unavailable. Open in Safari and enable website data.'
-openDB.onsuccess=()=>{db=openDB.result;let q=db.transaction('records').objectStore('records').getAll();q.onsuccess=()=>{rows=q.result.map(normalize).sort((a,b)=>b.updated-a.updated);const ready=()=>{show();if(!localStorage.pc2TourSeen)collectionTour()}
+openDB.onsuccess=()=>{db=openDB.result;let q=db.transaction('records').objectStore('records').getAll();q.onsuccess=()=>{rows=q.result.map(normalize).sort((a,b)=>b.updated-a.updated);const ready=()=>{show();if(!pcHidden&&!localStorage.pc2TourSeen)collectionTour()}
  if(testing&&!localStorage.getItem('pc-sample-profile-v1')){
   const complete=()=>{sampleGoals();localStorage.setItem('pc-sample-profile-v1','1');ready()}
   if(!list(4).length){
@@ -97,10 +126,11 @@ function save(next,done){let tx=db.transaction('records','readwrite'),s=tx.objec
 function card(i,title,sub,photo=''){return '<button class=row>'+(photo?'<img alt="" src="'+esc(photo)+'">':icon(i))+'<span><b>'+esc(title)+'</b><em>'+esc(sub)+'</em></span>›</button>'}
 function add(html,fn,parent=m){parent.insertAdjacentHTML('beforeend',html);parent.lastElementChild.onclick=fn}
 function show(i=5){
-page=i;window.scrollTo(0,0);$('stats').innerHTML=[0,1,3].map(k=>'<div><strong>'+count(k)+'</strong>'+sections[k]+'</div>').join('')
-$('nav').innerHTML='';[5,0,1,2,3,6].forEach(k=>add('<button class="'+(i===k?'on':'')+'">'+icon(k)+(sections[k]||(['Home','Settings'][k-5]))+'</button>',()=>k===6?settings():show(k),$('nav')))
+if(pcHidden&&i!==5&&i!==6)i=5;page=i;window.scrollTo(0,0);pcEye(i===5);$('stats').innerHTML=[0,1,3].map(k=>'<div><strong>'+(pcHidden?'—':count(k))+'</strong>'+sections[k]+'</div>').join('')
+$('nav').innerHTML='';[5,0,1,2,3,6].forEach(k=>add('<button '+(pcHidden&&k!==5&&k!==6?'disabled ':'')+'class="'+(i===k?'on':'')+'">'+icon(k)+(sections[k]||(['Home','Settings'][k-5]))+'</button>',()=>k===6?settings():show(k),$('nav')))
 m.innerHTML=''
 if(i===5){
+if(pcHidden){pcPrivateHome();return}
 m.innerHTML='<h2>My collection</h2><div id=collectionTiles></div>'
 let tins=sum(list(1),r=>r.batches?.length?sum(r.batches,b=>b[7]?0:b[1]):Number(r.values['Sealed tins']||0)+Number(r.values['Number of open items']||0))
 hub()
@@ -144,7 +174,7 @@ function searchRecords(i,text){
   return words.every(word=>contents.includes(word))
  })
 }
-function editor(i,r){
+function editor(i,r){if(pcHidden)return pcPrivateNotice();
 let photo=r?.photo||'',v=r?.values||{},today=new Date()
 let legacy=oldFields[i].filter(f=>v[f]&&!fields[i].includes(f)&&!Object.values(aliases[i]).includes(f)),keys=[...fields[i],...legacy]
 let batches=structuredClone(r?.batches||[]),index=list(i).indexOf(r)
@@ -240,16 +270,16 @@ report.innerHTML='<h1>'+esc(display(r))+'</h1>'+(photo?'<img width=150 src="'+es
 report.layout={entries:[['',r]],photos:true,summary:'Individual record'};exportReport(report,i)},d)
 d.showModal();d.scrollTop=0}
 function backup(){
-workspace('Local backup',settings);backupOptions()
+if(pcHidden)return pcPrivateNotice();workspace('Local backup',settings);backupOptions()
 m.insertAdjacentHTML('beforeend','<p>'+rows.length+' entries, including attached photos. Your collection stays in this app on this device. Removing the app or clearing website data can erase it.</p><p>Save the unencrypted backup in Files → On My iPhone. Avoid iCloud Drive if you want it kept offline.</p><button class="wide primary" id=export>Save backup</button><label class=btn>Restore from file<input hidden type=file id=restore accept=".json,application/json"></label><p>Restoring replaces all entries after confirmation. Save a backup first.</p><div id=status>'+offline+'</div>')
-$('export').onclick=async()=>{let file=new File([JSON.stringify({psa:2,sample:testing,rows,extras,prefs,reminders:localStorage[collectionKey('pcDays')]||'30'})],(testing?'Test-Collection-':'Collection-')+Date.now()+'.json',{type:'application/json'})
+$('export').onclick=async()=>{let file=new File([JSON.stringify({psa:2,sample:testing,rows,extras,prefs,reminders:localStorage[collectionKey('pcDays')]||'30',privacy:pcLaunch()})],(testing?'Test-Collection-':'Collection-')+Date.now()+'.json',{type:'application/json'})
 try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});localStorage[collectionKey('pcExport')]=Date.now();return}localStorage[collectionKey('pcExport')]=Date.now();let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(e){if(e.name!=='AbortError')error()}}
 $('restore').onchange=async e=>{try{let b=JSON.parse(await e.target.files[0].text());e.target.value=''
 if(b.sample&&!testing)return alert('Open the test collection to restore this sample backup.');b.rows.forEach(normalize);if(![1,2].includes(b.psa)||!Array.isArray(b.rows)||new Set(b.rows.map(r=>r.id)).size!==b.rows.length||!b.rows.every(r=>typeof r.id==='string'&&Number.isInteger(r.type)&&fields[r.type]&&fields[r.type].every(f=>typeof r.values[f]==='string')&&name(r).trim()&&(r.photo===''||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(r.photo))))throw Error()
 if(b.extras&&!Object.values(b.extras).every(a=>Array.isArray(a)&&a.every(s=>typeof s==='string')))throw Error();if(b.rows.some(r=>r.batches&&(!Array.isArray(r.batches)||!r.batches.every(a=>Array.isArray(a)&&[4,13].includes(a.length)&&a.every(s=>typeof s==='string')))))throw Error();if(!b.rows.every(r=>validDetail(r.detail))||b.prefs?.valuations&&(!Array.isArray(b.prefs.valuations)||!b.prefs.valuations.every(v=>typeof v.date==='string'&&Number.isFinite(v.value))))throw Error()
 if(confirm('Replace '+rows.length+' records in this collection with '+b.rows.length+' from this backup?'))save(b.rows,()=>{
 extras=b.extras||{};localStorage.setItem(collectionKey('psa-extras'),JSON.stringify(extras));localStorage[collectionKey('pcDays')]=b.reminders||30
-if(b.prefs&&typeof b.prefs==='object'&&!Array.isArray(b.prefs)){prefs=cleanSettings(b.prefs);commitPrefs()}})
+if(b.prefs&&typeof b.prefs==='object'&&!Array.isArray(b.prefs)){prefs=cleanSettings(b.prefs);commitPrefs()}if(['standard','private'].includes(b.privacy)){localStorage.setItem(pcPrivacyKey,b.privacy);pcHidden=b.privacy==='private'}})
 }catch{alert('Unable to read this backup. Your existing entries are unchanged.')}}}
 function offlineStatus(message){
  offline=message
@@ -280,7 +310,7 @@ async function cacheApp(){
  if(current===attempt)offlineStatus(ok?'Offline files ready':fail)
  }catch{if(current===attempt)offlineStatus(fail)}
 }
-const installedBuild=20
+const installedBuild=21
 let readyBuild=0,updateNote='',checking=false
 function renderUpdate(){
  const slot=$('pcUpdates')
@@ -416,7 +446,7 @@ m.prepend(wrap)
 if(i===0&&prefs.ranking!==false)wrap.insertAdjacentHTML('afterend','<p>Pipe rank · '+rankName(count(0))+'</p>')
 }
 function workspace(title,back=()=>show(page)){
-window.scrollTo(0,0);m.innerHTML='<div class="bar controls"><h2>'+title+'</h2><button id=back>‹ Back</button></div>'
+pcEye(false);window.scrollTo(0,0);m.innerHTML='<div class="bar controls"><h2>'+title+'</h2><button id=back>‹ Back</button></div>'
 $('back').onclick=back}
 function pick(id,label,arr,selected=0){
 return '<label>'+label+'<select id="'+id+'">'+arr.map((x,j)=>'<option value="'+j+'" '+(j===selected?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'}
@@ -428,7 +458,7 @@ let map=new Map()
 for(let r of items){let v=categoryValue(r,f);map.set(v,(map.get(v)||0)+1)}
 return [...map].sort((a,b)=>b[1]-a[1])}
 function dashboard(i){
-workspace('Dashboards')
+if(pcHidden)return pcPrivateNotice();workspace('Dashboards')
 let a=list(i),summaries=[['Maker','Country','Shape','Filter','Rating','Means of acquisition','Status when acquired','Tobacco assigned'],['Manufacturer','Country','Style','Cut','Rating','Packaging'],['Accessory type','Maker','Country','Material','Rating','Means of acquisition']][i]
 function drill(section=i,mode=reportNames[section][0],value){
 let y=window.scrollY
@@ -535,6 +565,8 @@ function settings(){
 settingsDirty=false
 workspace('Settings')
 Array.from($('nav').children).forEach(b=>b.classList.toggle('on',b===$('nav').lastElementChild))
+pcPrivacySettings()
+if(pcHidden){info('Reveal personal details on Home to access collection settings, backups and other personal controls.');add('<button class="wide primary">License, privacy and acceptance history</button>',()=>licenseScreen(true));pcUpdateSettings();return}
 m.insertAdjacentHTML('beforeend','<section class=paper><small>Appearance</small>'+pick('theme','Theme',themes.map(t=>t[0]),prefs.styleId)+'<div id=swatches aria-label="Theme preview"></div>'+pick('font','Font',fonts,prefs.font)+pick('scale','Text size',['Standard','Large','Extra large'],prefs.size)+'</section><section class=paper><small>Collection</small><label>Currency<input id=currency maxlength=12 value="'+esc(money())+'"></label><p>Changes the label only. Prices are not converted.</p>'+pick('ranking','Pipe ranking',['Show','Hide'],prefs.ranking===false?1:0)+'<details><summary>Ranking levels</summary>'+[1,10,25,50,100,150,200].map(n=>'<p>'+n+'+ · '+rankName(n)+'</p>').join('')+'</details></section><button id=apply class="wide primary">Apply settings</button><p id=feedback role=status></p>')
 function previewTheme(){
  const t=themes[+$('theme').value]
@@ -717,7 +749,7 @@ function acceptanceHistory(){
  return records.filter(r=>{const key=[r.id,r.version,r.documents,r.time].join('|');if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time))
 }
 function licenseScreen(review=false){
- const receipt=acceptance()
+ pcEye(false);const receipt=acceptance()
  window.scrollTo(0,0)
  if(!review){$('nav').style.display='none';$('stats').style.display='none'}
  m.innerHTML='<h2>License agreement</h2><p>Version '+licenseVersion+' · © 2019–2026 Salim El Khoury</p>'+
@@ -810,7 +842,7 @@ function rememberChoice(i,f,value){
  const next={...extras,[key]:[...new Set([...(extras[key]||[]),value])]}
  localStorage.setItem(collectionKey('psa-extras'),JSON.stringify(next));extras=next
 }
-function customLists(selected='',feedback=''){
+function customLists(selected='',feedback=''){if(pcHidden)return pcPrivateNotice();
  workspace('Edit Custom Lists',settings)
  info('Only choices you added appear here. Presets are locked. Changes apply to the selected list only.')
  if(feedback)put('<p role="status">'+esc(feedback)+'</p>')

@@ -22,7 +22,7 @@ function hub(){
  if(rows.length&&days&&Date.now()-Number(localStorage[collectionKey('pcExport')]||0)>=days*86400000)btn('Backup reminder · Save a copy',backup,m)
 }
 function studio(){
- view('Collector’s desk',()=>show())
+ if(pcHidden)return pcPrivateNotice();view('Collector’s desk',()=>show())
  for(const [title,items] of [
  ['Collection',[['Pipe rotation','Rest targets · Rack history',rotation],['Personal goals','Annual progress',goals],['My Cellar','Age, storage & archive',()=>cellarView(studio)],['Compare pipes','Side by side',comparePipes],['Maker directory','Explore the people and houses',()=>directory(false)],['Collection map','Countries of manufacture',()=>directory(true)],['Possible duplicates','Review similar entries',duplicates]]],
  ['Journal',[['Tasting archive','Compare years · Search notes',archiveView],['Journal charts','Sessions, places & ratings',()=>dashboard(3)],['My Palate','Wheels, ratings & trends',palate],['Session links','Match earlier entries to exact records',()=>cardsView('Link sessions',list(3).filter(r=>!r.detail?.pipeId||!r.detail?.blendId))]]],
